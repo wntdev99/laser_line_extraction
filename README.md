@@ -68,38 +68,38 @@ An array of LineSegment messages with a header.
 
 ## Parameters
 
-The parameters are listed in alphabetical order.
+파라미터는 알파벳 순으로 나열되어 있습니다.
 
-- `bearing_std_dev` (default: 0.001)
-  - The standard deviation of bearing uncertainty in the laser scans (rad).
-- `frame_id` (default: "laser")
-  - The frame in which the line segments are published.
-- `frequency` (default: 25.0)
-  - The rate (Hz) at which line extraction is performed and results are published.
-- `least_sq_angle_thresh` (default: 0.0001)
-  - Change in angle (rad) threshold to stop iterating least squares (`least_sq_radius_thresh` must also be met).
-- `least_sq_radius_thresh` (default: 0.0001)
-  - Change in radius (m) threshold to stop iterating least squares (`least_sq_angle_thresh` must also be met).
-- `max_line_gap` (default: 0.4)
-  - The maximum distance between two points in the same line (m).
-- `max_range` (default: 10000.0)
-  - Points farther than this are ignored (m).
-- `min_line_length` (default: 0.5)
-  - Lines shorter than this are not published (m).
-- `min_line_points` (default: 9)
-  - Lines with fewer points than this are not published.
-- `min_range` (default: 0.4)
-  - Points closer than this are ignored (m).
-- `min_split_dist` (default: 0.05)
-  - Minimum distance between two points to trigger a split during the split-and-merge step (m).
-- `outlier_dist` (default: 0.05)
-  - Points that are at least this distance from all neighbours are considered outliers (m).
-- `publish_markers` (default: false)
-  - Whether or not line markers are published for RViz2 visualization.
-- `range_std_dev` (default: 0.02)
-  - The standard deviation of range uncertainty in the laser scans (m).
-- `scan_topic` (default: "scan")
-  - The LaserScan topic to subscribe to.
+- `bearing_std_dev` (기본값: 0.001)
+  - 레이저 스캔의 방위각(bearing) 불확실성 표준편차 (단위: rad).
+- `frame_id` (기본값: "laser")
+  - 선분을 퍼블리시할 좌표계(frame) 이름.
+- `frequency` (기본값: 25.0)
+  - 선분 추출 및 결과 퍼블리시 주기 (단위: Hz).
+- `least_sq_angle_thresh` (기본값: 0.0001)
+  - 최소자승법 반복을 중단하기 위한 각도 변화량 임계값 (단위: rad). `least_sq_radius_thresh` 조건도 함께 만족해야 중단됩니다.
+- `least_sq_radius_thresh` (기본값: 0.0001)
+  - 최소자승법 반복을 중단하기 위한 거리(radius) 변화량 임계값 (단위: m). `least_sq_angle_thresh` 조건도 함께 만족해야 중단됩니다.
+- `max_line_gap` (기본값: 0.4)
+  - 같은 선분에 속하는 두 점 사이의 최대 허용 거리 (단위: m).
+- `max_range` (기본값: 10000.0)
+  - 이 거리보다 멀리 있는 점은 무시됩니다 (단위: m).
+- `min_line_length` (기본값: 0.5)
+  - 이 길이보다 짧은 선분은 퍼블리시하지 않습니다 (단위: m).
+- `min_line_points` (기본값: 9)
+  - 이 개수보다 적은 점으로 구성된 선분은 퍼블리시하지 않습니다.
+- `min_range` (기본값: 0.4)
+  - 이 거리보다 가까이 있는 점은 무시됩니다 (단위: m).
+- `min_split_dist` (기본값: 0.05)
+  - Split-and-Merge 단계에서 분할을 발생시키기 위한 두 점 사이의 최소 거리 (단위: m).
+- `outlier_dist` (기본값: 0.05)
+  - 모든 인접 점들로부터 이 거리 이상 떨어진 점은 이상치(outlier)로 간주됩니다 (단위: m).
+- `publish_markers` (기본값: false)
+  - RViz2 시각화를 위한 선분 마커 퍼블리시 여부.
+- `range_std_dev` (기본값: 0.02)
+  - 레이저 스캔의 거리(range) 측정 불확실성 표준편차 (단위: m).
+- `scan_topic` (기본값: "scan")
+  - 구독할 LaserScan 토픽 이름.
 
 ## Verification
 

@@ -10,7 +10,8 @@ def generate_launch_description():
             name='line_extractor',
             parameters=[{
                 'frequency': 30.0,
-                'frame_id': 'laser',
+                'use_sim_time': True,
+                'frame_id': 'lidar_link',
                 'scan_topic': 'scan',
                 'publish_markers': True,
                 'bearing_std_dev': 1e-5,
@@ -18,12 +19,12 @@ def generate_launch_description():
                 'least_sq_angle_thresh': 0.0001,
                 'least_sq_radius_thresh': 0.0001,
                 'max_line_gap': 0.5,
-                'min_line_length': 0.7,
-                'min_range': 0.5,
-                'max_range': 250.0,
+                'min_line_length': 0.03,
+                'min_range': 0.01,
+                'max_range': 1.50,
                 'min_split_dist': 0.04,
                 'outlier_dist': 0.06,
-                'min_line_points': 10,
+                'min_line_points': 5,
             }]
         )
     ])
