@@ -8,22 +8,22 @@ namespace line_extraction
 ///////////////////////////////////////////////////////////////////////////////
 Line::Line(const CachedData &c_data, const RangeData &r_data, const Params &params, 
            std::vector<unsigned int> indices):
+  indices_(indices),
   c_data_(c_data),
   r_data_(r_data),
-  params_(params),
-  indices_(indices)
+  params_(params)
 {
 }
 
 Line::Line(double angle, double radius, const std::array<double, 4> &covariance,
        const std::array<double, 2> &start, const std::array<double, 2> &end,
        const std::vector<unsigned int> &indices):
+  indices_(indices),
   angle_(angle),
   radius_(radius),
-  covariance_(covariance),
   start_(start),
   end_(end),
-  indices_(indices)
+  covariance_(covariance)
 {
 }
 
@@ -170,9 +170,6 @@ double Line::angleIncrement()
   const std::vector<double> &b = p_params_.b;
   const std::vector<double> &bp = p_params_.bp;
   const std::vector<double> &bpp = p_params_.bpp;
-  const std::vector<double> &c = p_params_.c;
-  const std::vector<double> &s = p_params_.s;
-
   double numerator = 0; 
   double denominator = 0;
   for (std::size_t i = 0; i < a.size(); ++i)
@@ -194,9 +191,6 @@ void Line::calcCovariance()
   const std::vector<double> &b = p_params_.b;
   const std::vector<double> &bp = p_params_.bp;
   const std::vector<double> &bpp = p_params_.bpp;
-  const std::vector<double> &c = p_params_.c;
-  const std::vector<double> &s = p_params_.s;
-
   double G = 0;
   double A = 0;
   double B = 0;
