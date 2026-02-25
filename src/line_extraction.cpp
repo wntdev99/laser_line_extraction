@@ -266,7 +266,7 @@ void LineExtraction::mergeLines()
       Eigen::Matrix2d P_m = (P_1.inverse() + P_2.inverse()).inverse();
       Eigen::Vector2d L_m = P_m * (P_1.inverse() * L_1 + P_2.inverse() * L_2);
       // Populate new line with these merged parameters
-      boost::array<double, 4> cov;
+      std::array<double, 4> cov;
       cov[0] = P_m(0,0);
       cov[1] = P_m(0,1);
       cov[2] = P_m(1,0);

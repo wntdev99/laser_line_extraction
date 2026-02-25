@@ -1,9 +1,9 @@
 #ifndef LINE_EXTRACTION_H
 #define LINE_EXTRACTION_H
 
+#include <array>
 #include <cmath>
 #include <vector>
-#include <boost/array.hpp>
 #include <Eigen/Dense>
 #include "laser_line_extraction/utilities.h"
 #include "laser_line_extraction/line.h"

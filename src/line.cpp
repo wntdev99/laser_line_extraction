@@ -15,8 +15,8 @@ Line::Line(const CachedData &c_data, const RangeData &r_data, const Params &para
 {
 }
 
-Line::Line(double angle, double radius, const boost::array<double, 4> &covariance,
-       const boost::array<double, 2> &start, const boost::array<double, 2> &end,
+Line::Line(double angle, double radius, const std::array<double, 4> &covariance,
+       const std::array<double, 2> &start, const std::array<double, 2> &end,
        const std::vector<unsigned int> &indices):
   angle_(angle),
   radius_(radius),
@@ -39,12 +39,12 @@ double Line::getAngle() const
   return angle_;
 }
 
-const boost::array<double, 4>& Line::getCovariance() const
+const std::array<double, 4>& Line::getCovariance() const
 {
   return covariance_;
 }
 
-const boost::array<double, 2>& Line::getEnd() const
+const std::array<double, 2>& Line::getEnd() const
 {
   return end_;
 }
@@ -59,7 +59,7 @@ double Line::getRadius() const
   return radius_;
 }
 
-const boost::array<double, 2>& Line::getStart() const
+const std::array<double, 2>& Line::getStart() const
 {
   return start_;
 }
@@ -224,7 +224,7 @@ void Line::calcPointCovariances()
     phi = c_data_.bearings[*cit]; // bearing
     var_r = params_.range_var; // range variance
     var_phi = params_.bearing_var; // bearing variance
-    boost::array<double, 4> Q; 
+    std::array<double, 4> Q;
     Q[0] = pow(r, 2) * var_phi * pow(sin(phi), 2) + var_r * pow(cos(phi), 2);
     Q[1] = -pow(r, 2) * var_phi * sin(2 * phi) / 2.0 + var_r * sin(2 * phi) / 2.0;
     Q[2] = Q[1]; 
@@ -276,7 +276,7 @@ void Line::calcPointScalarCovariances()
   point_scalar_vars_.clear();
   double P;
   double inverse_P_sum = 0;
-  for (std::vector<boost::array<double, 4> >::const_iterator cit = point_covs_.begin();
+  for (std::vector<std::array<double, 4>>::const_iterator cit = point_covs_.begin();
        cit != point_covs_.end(); ++cit)
   {
     P = (*cit)[0] * pow(cos(angle_), 2) + 2 * (*cit)[1] * sin(angle_) * cos(angle_) +
