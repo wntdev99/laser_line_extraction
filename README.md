@@ -1,6 +1,6 @@
 # Laser Line Extraction
 
-Laser Line Extraction is a [ROS2](https://docs.ros.org) package that extracts line segments from [LaserScan](https://docs.ros2.org/latest/api/sensor_msgs/msg/LaserScan.html) messages. Created by [Marc Gallant](http://marcgallant.ca), originally for use in the [Mining Systems Laboratory](http://msl.engineering.queensu.ca). Ported to ROS2 Jazzy.
+Laser Line Extraction is a [ROS2](https://docs.ros.org) package that extracts line segments from [LaserScan](https://github.com/ros2/common_interfaces/blob/rolling/sensor_msgs/msg/LaserScan.msg) messages. Created by [Marc Gallant](http://marcgallant.ca), originally for use in the [Mining Systems Laboratory](http://msl.engineering.queensu.ca). Ported to ROS2 Jazzy.
 
 ![Laser line extraction](images/line_extraction.gif)
 
@@ -19,7 +19,7 @@ After applying some filters to remove outlying points, Laser Line Extraction imp
 ```bash
 mkdir -p ~/ros2_ws/src
 cd ~/ros2_ws/src
-git clone <this-repo> laser_line_extraction
+git clone https://github.com/wntdev99/laser_line_extraction.git
 cd ~/ros2_ws
 colcon build --packages-select laser_line_extraction
 source install/setup.bash
@@ -57,13 +57,13 @@ An array of LineSegment messages with a header.
 ## Topics
 
 ### Subscribed topics
-- `scan` ([sensor_msgs/LaserScan](https://docs.ros2.org/latest/api/sensor_msgs/msg/LaserScan.html))
+- `scan` ([sensor_msgs/LaserScan](https://github.com/ros2/common_interfaces/blob/rolling/sensor_msgs/msg/LaserScan.msg))
   - The name of this topic can be configured (see Parameters).
 
 ### Published topics
 - `line_segments` (laser\_line\_extraction/LineSegmentList)
   - A list of line segments extracted from a laser scan.
-- `line_markers` ([visualization_msgs/Marker](https://docs.ros2.org/latest/api/visualization_msgs/msg/Marker.html))
+- `line_markers` ([visualization_msgs/Marker](https://github.com/ros2/common_interfaces/blob/rolling/visualization_msgs/msg/Marker.msg))
   - (optional) Markers for visualizing the extracted lines in RViz2. Enabled via `publish_markers` parameter.
 
 ## Parameters
