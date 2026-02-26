@@ -18,13 +18,13 @@ def generate_launch_description():
                 'range_std_dev': 0.012,
                 'least_sq_angle_thresh': 0.0001,
                 'least_sq_radius_thresh': 0.0001,
-                'max_line_gap': 0.5,
-                'min_line_length': 0.03,
-                'min_range': 0.01,
+                'max_line_gap': 0.05,
+                'min_line_length': 0.25,
+                'min_range': 0.1,
                 'max_range': 1.50,
                 'min_split_dist': 0.04,
                 'outlier_dist': 0.06,
-                'min_line_points': 5,
+                'min_line_points': 8,
             }]
         )
     ])
