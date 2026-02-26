@@ -259,12 +259,25 @@ void LineExtraction::mergeLines()
     P_2 << lines_[i].getCovariance()[0], lines_[i].getCovariance()[1],
            lines_[i].getCovariance()[2], lines_[i].getCovariance()[3];
 
+    // Normalize the angle difference to [-π, π] before the chi-squared test
+    // to avoid spurious large distances near the ±π boundary.
+    Eigen::Vector2d dL;
+    dL[0] = L_1[0] - L_2[0];
+    dL[1] = pi_to_pi(L_1[1] - L_2[1]);
+
     // Merge lines if chi-squared distance is less than 3
-    if (chiSquared(L_1 - L_2, P_1, P_2) < 3)
+    if (chiSquared(dL, P_1, P_2) < 3)
     {
-      // Get merged angle, radius, and covariance
+      // Get merged angle, radius, and covariance.
+      // Unwrap L_2's angle to the same side as L_1 before averaging to avoid
+      // the circular-mean error when angles straddle the ±π boundary.
+      Eigen::Vector2d L_2_adj = L_2;
+      double ag = L_1[1] - L_2[1];
+      if      (ag >  M_PI) L_2_adj[1] += 2 * M_PI;
+      else if (ag < -M_PI) L_2_adj[1] -= 2 * M_PI;
       Eigen::Matrix2d P_m = (P_1.inverse() + P_2.inverse()).inverse();
-      Eigen::Vector2d L_m = P_m * (P_1.inverse() * L_1 + P_2.inverse() * L_2);
+      Eigen::Vector2d L_m = P_m * (P_1.inverse() * L_1 + P_2.inverse() * L_2_adj);
+      L_m[1] = pi_to_pi(L_m[1]);
       // Populate new line with these merged parameters
       std::array<double, 4> cov;
       cov[0] = P_m(0,0);
@@ -274,7 +287,7 @@ void LineExtraction::mergeLines()
       std::vector<unsigned int> indices;
       const std::vector<unsigned int> &ind_1 = lines_[i-1].getIndices();
       const std::vector<unsigned int> &ind_2 = lines_[i].getIndices();
-      indices.resize(ind_1.size() + ind_2.size());
+      indices.reserve(ind_1.size() + ind_2.size());
       indices.insert(indices.end(), ind_1.begin(), ind_1.end());
       indices.insert(indices.end(), ind_2.begin(), ind_2.end());
       Line merged_line(L_m[1], L_m[0], cov, lines_[i-1].getStart(), lines_[i].getEnd(), indices);
@@ -293,6 +306,54 @@ void LineExtraction::mergeLines()
     }
   }
   lines_ = merged_lines;
+
+  // Wrap-around check: test whether the last and first segments (which are
+  // adjacent across the -π/+π scan boundary) belong to the same physical line.
+  if (lines_.size() >= 2)
+  {
+    Eigen::Vector2d L_last(lines_.back().getRadius(), lines_.back().getAngle());
+    Eigen::Vector2d L_first(lines_[0].getRadius(), lines_[0].getAngle());
+    Eigen::Matrix2d P_last;
+    P_last << lines_.back().getCovariance()[0], lines_.back().getCovariance()[1],
+              lines_.back().getCovariance()[2], lines_.back().getCovariance()[3];
+    Eigen::Matrix2d P_first;
+    P_first << lines_[0].getCovariance()[0], lines_[0].getCovariance()[1],
+               lines_[0].getCovariance()[2], lines_[0].getCovariance()[3];
+
+    Eigen::Vector2d dL_wrap;
+    dL_wrap[0] = L_last[0] - L_first[0];
+    dL_wrap[1] = pi_to_pi(L_last[1] - L_first[1]);
+
+    if (chiSquared(dL_wrap, P_last, P_first) < 3)
+    {
+      // Merge last and first segments into a single wrap-around line.
+      // The merged endpoints span: last.start → first.end.
+      // Unwrap L_first's angle to the same side as L_last before averaging.
+      Eigen::Vector2d L_first_adj = L_first;
+      double ag_wrap = L_last[1] - L_first[1];
+      if      (ag_wrap >  M_PI) L_first_adj[1] += 2 * M_PI;
+      else if (ag_wrap < -M_PI) L_first_adj[1] -= 2 * M_PI;
+      Eigen::Matrix2d P_m = (P_last.inverse() + P_first.inverse()).inverse();
+      Eigen::Vector2d L_m = P_m * (P_last.inverse() * L_last + P_first.inverse() * L_first_adj);
+      L_m[1] = pi_to_pi(L_m[1]);
+      std::array<double, 4> cov;
+      cov[0] = P_m(0,0);
+      cov[1] = P_m(0,1);
+      cov[2] = P_m(1,0);
+      cov[3] = P_m(1,1);
+      std::vector<unsigned int> indices;
+      const std::vector<unsigned int> &ind_last  = lines_.back().getIndices();
+      const std::vector<unsigned int> &ind_first = lines_[0].getIndices();
+      indices.reserve(ind_last.size() + ind_first.size());
+      indices.insert(indices.end(), ind_last.begin(),  ind_last.end());
+      indices.insert(indices.end(), ind_first.begin(), ind_first.end());
+      Line merged_line(L_m[1], L_m[0], cov,
+                       lines_.back().getStart(), lines_[0].getEnd(), indices);
+      merged_line.projectEndpoints();
+      lines_.pop_back();
+      lines_[0] = merged_line;
+    }
+  }
 }
 
 ///////////////////////////////////////////////////////////////////////////////

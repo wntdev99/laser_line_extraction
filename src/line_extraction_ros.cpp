@@ -22,14 +22,13 @@ LineExtractionROS::LineExtractionROS(const rclcpp::NodeOptions & options)
     marker_publisher_ = create_publisher<visualization_msgs::msg::Marker>("line_markers", 1);
   }
 
-  double frequency;
-  frequency = this->declare_parameter<double>("frequency", 25.0);
-  RCLCPP_DEBUG(get_logger(), "Frequency set to %0.1f Hz", frequency);
-
-  auto period = std::chrono::duration<double>(1.0 / frequency);
+  auto period = std::chrono::duration<double>(1.0 / frequency_);
   timer_ = create_wall_timer(
     std::chrono::duration_cast<std::chrono::nanoseconds>(period),
     std::bind(&LineExtractionROS::run, this));
+
+  param_cb_handle_ = add_on_set_parameters_callback(
+    std::bind(&LineExtractionROS::onSetParameters, this, std::placeholders::_1));
 }
 
 LineExtractionROS::~LineExtractionROS()
@@ -131,7 +130,95 @@ void LineExtractionROS::loadParameters()
   line_extraction_.setMinLinePoints(static_cast<unsigned int>(min_line_points));
   RCLCPP_DEBUG(get_logger(), "min_line_points: %d", min_line_points);
 
+  frequency_ = declare_parameter<double>("frequency", 25.0);
+  RCLCPP_DEBUG(get_logger(), "frequency: %f", frequency_);
+
   RCLCPP_DEBUG(get_logger(), "*************************************");
+}
+
+///////////////////////////////////////////////////////////////////////////////
+// Runtime parameter callback (rqt_reconfigure / ros2 param set)
+///////////////////////////////////////////////////////////////////////////////
+rcl_interfaces::msg::SetParametersResult
+LineExtractionROS::onSetParameters(const std::vector<rclcpp::Parameter> & parameters)
+{
+  rcl_interfaces::msg::SetParametersResult result;
+  result.successful = true;
+
+  bool scan_topic_changed = false;
+  bool frequency_changed  = false;
+
+  for (const auto & param : parameters)
+  {
+    const std::string & name = param.get_name();
+
+    if (name == "frame_id")
+      frame_id_ = param.as_string();
+    else if (name == "publish_markers") {
+      pub_markers_ = param.as_bool();
+      if (pub_markers_ && !marker_publisher_)
+        marker_publisher_ = create_publisher<visualization_msgs::msg::Marker>("line_markers", 1);
+    }
+    else if (name == "bearing_std_dev") {
+      double v = param.as_double();
+      line_extraction_.setBearingVariance(v * v);
+    }
+    else if (name == "range_std_dev") {
+      double v = param.as_double();
+      line_extraction_.setRangeVariance(v * v);
+    }
+    else if (name == "least_sq_angle_thresh")
+      line_extraction_.setLeastSqAngleThresh(param.as_double());
+    else if (name == "least_sq_radius_thresh")
+      line_extraction_.setLeastSqRadiusThresh(param.as_double());
+    else if (name == "max_line_gap")
+      line_extraction_.setMaxLineGap(param.as_double());
+    else if (name == "min_line_length")
+      line_extraction_.setMinLineLength(param.as_double());
+    else if (name == "min_range")
+      line_extraction_.setMinRange(param.as_double());
+    else if (name == "max_range")
+      line_extraction_.setMaxRange(param.as_double());
+    else if (name == "min_split_dist")
+      line_extraction_.setMinSplitDist(param.as_double());
+    else if (name == "outlier_dist")
+      line_extraction_.setOutlierDist(param.as_double());
+    else if (name == "min_line_points")
+      line_extraction_.setMinLinePoints(static_cast<unsigned int>(param.as_int()));
+    else if (name == "scan_topic") {
+      scan_topic_ = param.as_string();
+      scan_topic_changed = true;
+    }
+    else if (name == "frequency") {
+      double v = param.as_double();
+      if (v <= 0.0) {
+        result.successful = false;
+        result.reason = "frequency must be > 0";
+        return result;
+      }
+      frequency_ = v;
+      frequency_changed = true;
+    }
+  }
+
+  if (scan_topic_changed) {
+    scan_subscriber_ = create_subscription<sensor_msgs::msg::LaserScan>(
+      scan_topic_, 1,
+      std::bind(&LineExtractionROS::laserScanCallback, this, std::placeholders::_1));
+    data_cached_ = false;
+    RCLCPP_INFO(get_logger(), "Resubscribed to scan topic: %s", scan_topic_.c_str());
+  }
+
+  if (frequency_changed) {
+    timer_->cancel();
+    auto period = std::chrono::duration<double>(1.0 / frequency_);
+    timer_ = create_wall_timer(
+      std::chrono::duration_cast<std::chrono::nanoseconds>(period),
+      std::bind(&LineExtractionROS::run, this));
+    RCLCPP_INFO(get_logger(), "Timer recreated at %.1f Hz", frequency_);
+  }
+
+  return result;
 }
 
 ///////////////////////////////////////////////////////////////////////////////
