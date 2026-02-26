@@ -86,16 +86,18 @@ unsigned int Line::numPoints() const
 
 void Line::projectEndpoints()
 {
-  double s = -1.0 / tan(angle_);
-  double b = radius_ / sin(angle_);
-  double x = start_[0];
-  double y = start_[1];
-  start_[0] = (s * y + x - s * b) / (pow(s, 2) + 1);
-  start_[1] = (pow(s, 2) * y + s * x + b) / (pow(s, 2) + 1);
-  x = end_[0];
-  y = end_[1];
-  end_[0] = (s * y + x - s * b) / (pow(s, 2) + 1);
-  end_[1] = (pow(s, 2) * y + s * x + b) / (pow(s, 2) + 1);
+  // Project a point onto the line x*cos(a) + y*sin(a) = r using the
+  // orthogonal projection formula.  This avoids dividing by sin(angle_),
+  // which is zero for horizontal lines (angle_ ≈ 0 or ±π).
+  double ca = cos(angle_);
+  double sa = sin(angle_);
+  double t;
+  t = start_[0] * ca + start_[1] * sa - radius_;
+  start_[0] -= t * ca;
+  start_[1] -= t * sa;
+  t = end_[0] * ca + end_[1] * sa - radius_;
+  end_[0] -= t * ca;
+  end_[1] -= t * sa;
 }
 
 ///////////////////////////////////////////////////////////////////////////////
