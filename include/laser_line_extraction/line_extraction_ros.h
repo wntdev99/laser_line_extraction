@@ -31,15 +31,19 @@ private:
   rclcpp::Publisher<laser_line_extraction::msg::LineSegmentList>::SharedPtr line_publisher_;
   rclcpp::Publisher<visualization_msgs::msg::Marker>::SharedPtr marker_publisher_;
   rclcpp::TimerBase::SharedPtr timer_;
+  rclcpp::node_interfaces::OnSetParametersCallbackHandle::SharedPtr param_cb_handle_;
   // Parameters
   std::string frame_id_;
   std::string scan_topic_;
   bool pub_markers_;
+  double frequency_;
   // Line extraction
   LineExtraction line_extraction_;
   bool data_cached_; // true after first scan used to cache data
   // Members
   void loadParameters();
+  rcl_interfaces::msg::SetParametersResult
+    onSetParameters(const std::vector<rclcpp::Parameter> & parameters);
   void populateLineSegListMsg(const std::vector<Line>&,
                               laser_line_extraction::msg::LineSegmentList&);
   void populateMarkerMsg(const std::vector<Line>&, visualization_msgs::msg::Marker&);
